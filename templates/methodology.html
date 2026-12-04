@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}About MammoScan AI — Breast Health Imaging{% endblock %}
+
+{% block content %}
+<div class="container-sm">
+  <div class="breadcrumbs">
+    <a href="{{ url_for('index') }}">Dashboard</a> <span>/</span>
+    <span>About MammoScan AI</span>
+  </div>
+
+  <div class="section-label pink">Patient Care Workflow</div>
+  <h1 class="page-title">About MammoScan AI</h1>
+  <p class="page-desc">
+    Designed to support breast health imaging workflows from patient registration through scan inspection and follow-up record management.
+  </p>
+
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-title">How the Care Workflow Works</div>
+    <ul style="padding-left:1.25rem;color:var(--text-sec);font-size:.92rem;margin-top:.6rem;display:grid;gap:.45rem;">
+      <li><strong>Register Patient:</strong> Record patient details, clinical context, and verified storage consent.</li>
+      <li><strong>Upload Scan:</strong> Upload JPG, JPEG, or PNG mammogram images with built-in format and quality checks.</li>
+      <li><strong>Inspect Mammogram:</strong> Generate an AI-assisted inspection result, malignancy probability estimate, and visual highlight map.</li>
+      <li><strong>Save &amp; Review:</strong> Add clinician observations, print or save the report, and track longitudinal scan history.</li>
+    </ul>
+  </div>
+
+  <div class="disclaimer-box" style="margin-bottom:1.25rem;">
+    <strong>Medical Disclaimer:</strong>
+    <span>
+      This AI system is an experimental AI-assisted research tool and is not a medical diagnosis.
+      Results must be reviewed by a qualified healthcare professional. Do not use this result alone to make medical decisions.
+    </span>
+  </div>
+
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+{% endblock %}

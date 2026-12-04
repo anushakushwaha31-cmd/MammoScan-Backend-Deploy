@@ -1,0 +1,14 @@
+{
+  "source_experiment": "ExpA_convnext_roi224",
+  "model_name": "convnext_tiny",
+  "timm_backbone": "convnext_tiny",
+  "input_type": "roi_crop",
+  "resolution": "224x224",
+  "checkpoint_path": "C:\\Users\\anush\\OneDrive\\Desktop\\mammoscan\\outputs\\improvement\\ExpA_convnext_roi224_best.pt",
+  "threshold": 0.2829833924770355,
+  "temperature": 1.0,
+  "val_auroc": 0.8155,
+  "test_auroc": 0.7918525549754786,
+  "baseline_test_auroc": 0.6372,
+  "improvement": 0.1547
+}

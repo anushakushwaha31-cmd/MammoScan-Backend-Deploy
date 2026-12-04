@@ -1,0 +1,5 @@
+Model,Architecture,Best_Epoch,Val_AUROC,Val_PRAUC,Val_Accuracy,Val_Sens_at_90Spec
+convnext_tiny,convnext_tiny,4,0.6626,0.5903,0.6078,0.1762
+swin_tiny,swin_tiny_patch4_window7_224,5,0.6596,0.5834,0.6207,0.1857
+efficientnetv2_s,tf_efficientnetv2_s.in1k,4,0.6332,0.5876,0.5733,0.2
+resnet50,resnet50,4,0.5989,0.5067,0.5259,0.0667

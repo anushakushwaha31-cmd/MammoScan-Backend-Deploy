@@ -1,0 +1,10 @@
+{
+  "name": "mammoscan-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone MammoScan AI frontend for Vercel deployment",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npx serve public"
+  }
+}

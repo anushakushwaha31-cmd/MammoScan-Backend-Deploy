@@ -1,0 +1,44 @@
+=====================================================================================
+                MAMMOSCAN AI - GRAD-CAM CLINICAL EXPLAINABILITY REPORT
+=====================================================================================
+
+Target Model: ConvNeXt-Tiny (outputs/checkpoints/mammoscan_selected_best.pt)
+Target Layer: model.stages[3].blocks[-1] (Final 7x7 spatial convolutional features)
+
+--- True Positive (TP) ---
+Patient ID:         P_00410
+Examination View:   RIGHT_MLO
+Ground Truth Class: Malignant (1)
+Predicted Class:    Malignant (1)
+Malignancy Prob:    1.0000 (Operating Threshold: 0.3810)
+Clinical Finding:   Malignant correctly classified; attention localized on lesion mass/spiculation.
+
+--- True Negative (TN) ---
+Patient ID:         P_00030
+Examination View:   RIGHT_CC
+Ground Truth Class: Benign (0)
+Predicted Class:    Benign (0)
+Malignancy Prob:    0.1595 (Operating Threshold: 0.3810)
+Clinical Finding:   Benign correctly classified; diffuse background attention without focal peaks.
+
+--- False Positive (FP) ---
+Patient ID:         P_01612
+Examination View:   LEFT_CC
+Ground Truth Class: Benign (0)
+Predicted Class:    Malignant (1)
+Malignancy Prob:    0.5123 (Operating Threshold: 0.3810)
+Clinical Finding:   Benign misclassified as Malignant; dense fibro-glandular overlap mimics suspicious mass.
+
+--- False Negative (FN) ---
+Patient ID:         P_01666
+Examination View:   RIGHT_MLO
+Ground Truth Class: Malignant (1)
+Predicted Class:    Benign (0)
+Malignancy Prob:    0.1778 (Operating Threshold: 0.3810)
+Clinical Finding:   Malignant misclassified as Benign; occult or low-contrast abnormality missed below threshold.
+
+RESEARCH DISCLAIMER:
+Grad-CAM heatmaps highlight receptive field regions providing maximum gradient contribution
+to the classifier logit. Heatmaps demonstrate model attention patterns and do not represent
+definitive histological evidence or replace radiologist segmentation.
+=====================================================================================

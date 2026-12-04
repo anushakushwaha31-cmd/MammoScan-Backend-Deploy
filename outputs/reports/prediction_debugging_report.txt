@@ -1,0 +1,62 @@
+============================================================================================
+                   MAMMOSCAN AI - PREDICTION DEBUGGING REPORT
+============================================================================================
+Model Architecture : ConvNeXt-Tiny (ROI Crop 224×224) (ExpA_convnext_roi224)
+Checkpoint         : C:\Users\anush\OneDrive\Desktop\mammoscan\outputs\improvement\ExpA_convnext_roi224_best.pt
+Applied Threshold  : 0.2830 (Youden validation threshold)
+Temperature (T)    : 1.0000
+
+1. ROOT CAUSE SUMMARY
+--------------------------------------------------------------------------------------------
+- Model output verified: single raw logit -> torch.sigmoid(logit) = P(Malignant).
+- Training vs inference ROI preprocessing parity verified: max abs tensor diff = 0.0.
+- Root cause of exclusively Benign predictions on user uploads:
+  All 19 uploaded scans in instance/mammoscan.db were 384x384 letterboxed full-breast
+  mammograms (62%-82% black background). Because the previous auto-detection heuristic
+  required max(H, W) > 1200, those 384x384 full mammograms were misclassified as
+  roi_crop, bypassed breast-region cropping, and fed mostly black background directly
+  into ExpA_convnext_roi224 (producing probabilities 0.0000-0.2627, 19/19 Benign).
+- Fix implemented:
+  1) Updated full-mammogram heuristic in src/inference.py to detect high dark-border
+     images at any resolution (dark_frac > 0.35), applying breast-region fallback
+     cropping with an explicit warning advising lesion-centered ROI crops.
+  2) Restored clear AI-estimated malignancy probability, Benign/Malignant prediction,
+     applied threshold, illustrative model score bands, and no-store cache headers.
+
+2. LABELED VALIDATION ROI IMAGE PREDICTIONS (N = 20: 10 Benign, 10 Malignant)
+--------------------------------------------------------------------------------------------
+Patient ID | Ground Truth            | Mode      |   Logit |    Prob | Thresh | Predicted
+--------------------------------------------------------------------------------------------
+P_01769    | BENIGN_WITHOUT_CALLBACK | roi_crop  | -11.0838 |  0.0000 | 0.2830 | BENIGN
+P_01182    | BENIGN                  | roi_crop  | -1.4604 |  0.1884 | 0.2830 | BENIGN
+P_00105    | BENIGN                  | roi_crop  | -1.0088 |  0.2672 | 0.2830 | BENIGN
+P_01437    | BENIGN_WITHOUT_CALLBACK | roi_crop  | -11.4058 |  0.0000 | 0.2830 | BENIGN
+P_00208    | BENIGN                  | roi_crop  | -0.7891 |  0.3124 | 0.2830 | MALIGNANT
+P_01621    | BENIGN                  | roi_crop  | -1.1852 |  0.2341 | 0.2830 | BENIGN
+P_01349    | BENIGN                  | roi_crop  | -2.9500 |  0.0497 | 0.2830 | BENIGN
+P_01563    | BENIGN_WITHOUT_CALLBACK | roi_crop  | -11.7994 |  0.0000 | 0.2830 | BENIGN
+P_00140    | BENIGN_WITHOUT_CALLBACK | roi_crop  | -1.2775 |  0.2180 | 0.2830 | BENIGN
+P_00634    | BENIGN                  | roi_crop  | -1.9988 |  0.1193 | 0.2830 | BENIGN
+P_00634    | MALIGNANT               | roi_crop  | -0.3974 |  0.4019 | 0.2830 | MALIGNANT
+P_00189    | MALIGNANT               | roi_crop  | -1.6529 |  0.1607 | 0.2830 | BENIGN
+P_00539    | MALIGNANT               | roi_crop  | -0.1827 |  0.4545 | 0.2830 | MALIGNANT
+P_01434    | MALIGNANT               | roi_crop  |  0.6169 |  0.6495 | 0.2830 | MALIGNANT
+P_01163    | MALIGNANT               | roi_crop  | -0.5435 |  0.3674 | 0.2830 | MALIGNANT
+P_01163    | MALIGNANT               | roi_crop  | -0.5036 |  0.3767 | 0.2830 | MALIGNANT
+P_01357    | MALIGNANT               | roi_crop  | -0.8299 |  0.3037 | 0.2830 | MALIGNANT
+P_00591    | MALIGNANT               | roi_crop  |  0.7468 |  0.6785 | 0.2830 | MALIGNANT
+P_01833    | MALIGNANT               | roi_crop  |  2.2507 |  0.9047 | 0.2830 | MALIGNANT
+P_00935    | MALIGNANT               | roi_crop  | -0.3707 |  0.4084 | 0.2830 | MALIGNANT
+
+3. RE-EVALUATION OF PREVIOUSLY UPLOADED 384x384 SCANS (AUTO MODE AFTER FIX)
+--------------------------------------------------------------------------------------------
+MS-AN-20261202-9E9755 | Old: 0.1093 (BENIGN) -> New: 0.4189 (MALIGNANT) [full_mammogram]
+MS-AN-20261202-CD6A5E | Old: 0.0000 (BENIGN) -> New: 0.9198 (MALIGNANT) [full_mammogram]
+MS-AN-20261202-AD37D0 | Old: 0.0000 (BENIGN) -> New: 0.0862 (BENIGN) [full_mammogram]
+MS-AN-20261202-C3CCEC | Old: 0.0006 (BENIGN) -> New: 0.0060 (BENIGN) [full_mammogram]
+MS-AN-20261202-2A2C2E | Old: 0.0001 (BENIGN) -> New: 0.5108 (MALIGNANT) [full_mammogram]
+MS-AN-20261202-9CEE34 | Old: 0.0005 (BENIGN) -> New: 0.4512 (MALIGNANT) [full_mammogram]
+MS-AN-20261202-862536 | Old: 0.0004 (BENIGN) -> New: 0.1225 (BENIGN) [full_mammogram]
+MS-AN-20261202-330D73 | Old: 0.0001 (BENIGN) -> New: 0.0023 (BENIGN) [full_mammogram]
+MS-AN-20261202-64CD4A | Old: 0.0004 (BENIGN) -> New: 0.1225 (BENIGN) [full_mammogram]
+MS-AN-20261202-2D1C5E | Old: 0.0001 (BENIGN) -> New: 0.0574 (BENIGN) [full_mammogram]

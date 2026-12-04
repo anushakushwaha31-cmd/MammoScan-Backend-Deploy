@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Records — MammoScan AI</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("mammoscan_theme") || "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="patients">
+
+<nav class="navbar" id="app-navbar" aria-label="Primary navigation"></nav>
+
+<main class="page">
+  <div class="container" id="flash-container"></div>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span>/</span>
+      <span>Patient Records</span>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Patient Records</h1>
+        <p class="page-desc">Search registered patients, inspect demographic details, and launch new mammogram evaluations.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="history.html" class="btn btn-outline">Scan History</a>
+        <a href="register.html" class="btn btn-primary">+ Register Patient</a>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="stat-card">
+        <div class="stat-card-top"><span class="stat-label">Total Patients</span><span class="stat-icon navy">PT</span></div>
+        <div class="stat-value" id="kpi-total-patients" data-countup="0">0</div>
+        <div class="stat-sub">Registered profiles</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-card-top"><span class="stat-label">Total Inspections</span><span class="stat-icon teal">SC</span></div>
+        <div class="stat-value" id="kpi-total-analyses" data-countup="0">0</div>
+        <div class="stat-sub">Completed mammograms</div>
+      </div>
+      <div class="stat-card benign">
+        <div class="stat-card-top"><span class="stat-label">Saved Reports</span><span class="stat-icon green">OK</span></div>
+        <div class="stat-value" id="kpi-confirmed" data-countup="0">0</div>
+        <div class="stat-sub">Clinician confirmed</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-card-top"><span class="stat-label">Pending Review</span><span class="stat-icon amber">PR</span></div>
+        <div class="stat-value" id="kpi-pending" data-countup="0">0</div>
+        <div class="stat-sub">Awaiting sign-off</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Patient Directory</div>
+          <div class="card-sub">Search by full name, patient UID, or hospital MRN</div>
+        </div>
+
+        <form id="patients-search-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="patients-search-input" name="q" placeholder="Search name, UID, or MRN..."
+                 style="min-width:250px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-surface);color:var(--text-primary);font-size:13.5px;">
+          <button type="submit" class="btn btn-primary btn-sm">Search</button>
+          <a href="patients.html" id="patients-clear-btn" class="btn btn-outline btn-sm" style="display:none;">Clear</a>
+        </form>
+      </div>
+
+      <div id="patients-table-container">
+        <div class="empty-state"><p>Loading patient records...</p></div>
+      </div>
+      <div id="patients-pagination" class="pagination"></div>
+    </div>
+
+    <div class="card" id="patients-recent-analyses" style="display:none;">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Recent Mammogram Inspections</div>
+          <div class="card-sub">Quick access to latest AI evaluations across patients</div>
+        </div>
+        <a href="history.html" class="btn btn-outline btn-sm">Full Scan History →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report UID</th>
+              <th>Patient</th>
+              <th>Prediction</th>
+              <th>Probability</th>
+              <th>Status</th>
+              <th style="text-align:right;">View</th>
+            </tr>
+          </thead>
+          <tbody id="patients-recent-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer"></footer>
+
+<script src="config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/api-client.js"></script>
+</body>
+</html>

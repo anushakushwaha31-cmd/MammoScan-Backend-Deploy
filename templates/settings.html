@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Settings — MammoScan AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <span>/</span>
+    <span>Settings</span>
+  </nav>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Workspace Settings</h1>
+      <p class="page-desc">Manage your clinician profile details, interface theme preference, and account security.</p>
+    </div>
+  </div>
+
+  <div class="split-layout-settings">
+    {# ── Left Column: Clinician Profile + Appearance ── #}
+    <div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Clinician Profile</div>
+            <div class="card-sub">Authorized credentials associated with your workspace</div>
+          </div>
+          <span class="chip chip-teal">{{ user.role | title }}</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:14px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);">
+          <div class="avatar-badge" style="width:48px;height:48px;font-size:17px;">
+            {{ user.full_name[:2] | upper }}
+          </div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:var(--text-primary);">{{ user.full_name }}</div>
+            <div style="font-size:13px;color:var(--text-muted);">{{ user.email }}</div>
+          </div>
+        </div>
+
+        <div class="kv-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+          <div>
+            <div class="kv-item-label">Username</div>
+            <div class="kv-item-value">{{ user.username }}</div>
+          </div>
+          <div>
+            <div class="kv-item-label">Email Address</div>
+            <div class="kv-item-value">{{ user.email or 'Not provided' }}</div>
+          </div>
+          <div>
+            <div class="kv-item-label">Full Name</div>
+            <div class="kv-item-value">{{ user.full_name }}</div>
+          </div>
+          <div>
+            <div class="kv-item-label">Account Status</div>
+            <div class="kv-item-value" style="color:var(--benign);">Active</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Interface Appearance</div>
+            <div class="card-sub">Choose Light Mode for bright clinical offices or Dark Mode for radiology reading rooms</div>
+          </div>
+        </div>
+
+        <div class="theme-choice-grid">
+          <label class="theme-choice-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:14px;color:var(--text-primary);">Light Mode</strong>
+              <input type="radio" name="theme_choice" value="light" data-theme-radio>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Clean soft-grey and crisp white medical cards.</div>
+          </label>
+
+          <label class="theme-choice-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:14px;color:var(--text-primary);">Dark Mode</strong>
+              <input type="radio" name="theme_choice" value="dark" data-theme-radio>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);">Low-glare deep navy palette for reading rooms.</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    {# ── Right Column: Account Security + Privacy Safeguards ── #}
+    <div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Change Password</div>
+            <div class="card-sub">Update your account credentials using a strong password</div>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('settings') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label for="current_password">Current Password <span class="req">*</span></label>
+            <div class="pw-wrap">
+              <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+              <button type="button" class="pw-toggle-btn" data-pw-toggle="current_password">Show</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label for="new_password">New Password <span class="req">*</span></label>
+            <div class="pw-wrap">
+              <input type="password" id="new_password" name="new_password" required autocomplete="new-password">
+              <button type="button" class="pw-toggle-btn" data-pw-toggle="new_password">Show</button>
+            </div>
+            <span class="field-hint">Minimum 10 characters with uppercase, lowercase, number, and symbol.</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom:18px;">
+            <label for="confirm_password">Confirm New Password <span class="req">*</span></label>
+            <div class="pw-wrap">
+              <input type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password">
+              <button type="button" class="pw-toggle-btn" data-pw-toggle="confirm_password">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Privacy &amp; Access Isolation</div>
+            <div class="card-sub">Clinical data protection safeguards enabled by default</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--text-muted);line-height:1.55;">
+          <div>• Patient records and mammogram files are strictly scoped to the owning clinician account.</div>
+          <div>• Uploaded imagery and attention overlays are served exclusively through authenticated media endpoints with strict no-store cache headers.</div>
+          <div>• Printed inspection reports strip interactive navigation controls for clean physical or PDF archival.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

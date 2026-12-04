@@ -1,0 +1,131 @@
+{
+    "method": "Temperature Scaling",
+    "optimal_temperature_T": 1.3092,
+    "dataset_split_used": "Validation Cohort (464 images, 235 patients)",
+    "test_set_touched": false,
+    "uncalibrated_validation_metrics": {
+        "nll_loss": 0.654,
+        "brier_score": 0.2328,
+        "ece": 0.0892,
+        "mce": 0.15
+    },
+    "calibrated_validation_metrics": {
+        "nll_loss": 0.651,
+        "brier_score": 0.2309,
+        "ece": 0.1025,
+        "mce": 0.209
+    },
+    "calibration_bins": [
+        {
+            "bin": 1,
+            "range": [
+                0.0,
+                0.1
+            ],
+            "count": 0,
+            "confidence": 0.05,
+            "accuracy": 0.0,
+            "calibration_gap": 0.0
+        },
+        {
+            "bin": 2,
+            "range": [
+                0.1,
+                0.2
+            ],
+            "count": 0,
+            "confidence": 0.15,
+            "accuracy": 0.0,
+            "calibration_gap": 0.0
+        },
+        {
+            "bin": 3,
+            "range": [
+                0.2,
+                0.3
+            ],
+            "count": 52,
+            "confidence": 0.2859,
+            "accuracy": 0.0769,
+            "calibration_gap": 0.209
+        },
+        {
+            "bin": 4,
+            "range": [
+                0.3,
+                0.4
+            ],
+            "count": 184,
+            "confidence": 0.3408,
+            "accuracy": 0.3913,
+            "calibration_gap": 0.0505
+        },
+        {
+            "bin": 5,
+            "range": [
+                0.4,
+                0.5
+            ],
+            "count": 222,
+            "confidence": 0.4537,
+            "accuracy": 0.5766,
+            "calibration_gap": 0.1228
+        },
+        {
+            "bin": 6,
+            "range": [
+                0.5,
+                0.6
+            ],
+            "count": 0,
+            "confidence": 0.55,
+            "accuracy": 0.0,
+            "calibration_gap": 0.0
+        },
+        {
+            "bin": 7,
+            "range": [
+                0.6,
+                0.7
+            ],
+            "count": 0,
+            "confidence": 0.65,
+            "accuracy": 0.0,
+            "calibration_gap": 0.0
+        },
+        {
+            "bin": 8,
+            "range": [
+                0.7,
+                0.8
+            ],
+            "count": 0,
+            "confidence": 0.75,
+            "accuracy": 0.0,
+            "calibration_gap": 0.0
+        },
+        {
+            "bin": 9,
+            "range": [
+                0.8,
+                0.9
+            ],
+            "count": 1,
+            "confidence": 0.8895,
+            "accuracy": 1.0,
+            "calibration_gap": 0.1105
+        },
+        {
+            "bin": 10,
+            "range": [
+                0.9,
+                1.0
+            ],
+            "count": 5,
+            "confidence": 0.9964,
+            "accuracy": 1.0,
+            "calibration_gap": 0.0036
+        }
+    ],
+    "clinical_disclaimer": "Model probabilities represent statistical model estimates of malignancy likelihood for whole mammograms and do not substitute for formal clinical BI-RADS or histopathological biopsy findings."
+}

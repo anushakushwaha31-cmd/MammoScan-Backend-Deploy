@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+{% block title %}Inspection Report {{ analysis.analysis_uid }} — MammoScan AI{% endblock %}
+{% set is_mal = (analysis.predicted_class == 'MALIGNANT') %}
+{% set prob_pct = (analysis.malignancy_probability * 100) | round(1) %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <span>/</span>
+    {% if patient %}
+      <a href="{{ url_for('patient_detail', patient_uid=patient.patient_uid) }}">{{ patient.full_name }}</a>
+      <span>/</span>
+    {% endif %}
+    <span>Report {{ analysis.analysis_uid }}</span>
+  </nav>
+
+  {# ── Top Header & Report Actions ── #}
+  <div class="page-head" style="margin-bottom:18px;">
+    <div>
+      <div class="section-label">Diagnostic Inspection Summary</div>
+      <h1 class="page-title">Mammogram Inspection Report</h1>
+      <p class="page-desc">Report ID <strong>{{ analysis.analysis_uid }}</strong> · Evaluated {{ analysis.created_at.strftime('%d %b %Y at %H:%M UTC') }}</p>
+    </div>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+      {% if patient %}
+        <a href="{{ url_for('patient_detail', patient_uid=patient.patient_uid) }}" class="btn btn-outline">Back to Patient</a>
+      {% endif %}
+      <a href="{{ url_for('scan_history') }}" class="btn btn-outline">Scan History</a>
+      <a href="{{ url_for('analyze', patient_uid=patient.patient_uid if patient else None) }}" class="btn btn-teal">Inspect Another Scan</a>
+      <button type="button" id="print-report-btn" class="btn btn-primary">Print Report</button>
+    </div>
+  </div>
+
+  {% if analysis.image_type_warning or analysis.image_type == 'full_mammogram' %}
+    <div class="alert alert-warning" style="margin-bottom:18px;">
+      <div>
+        <strong>Full Mammogram Upload Notice:</strong>
+        This inspection was executed on a full-field mammogram image rather than a tight lesion crop. Verify subtle localized findings with targeted magnification or additional diagnostic views as clinically appropriate.
+      </div>
+    </div>
+  {% endif %}
+
+  {# ── Top Diagnostic Row: Prediction & Probability Card + Patient Metadata Card ── #}
+  <div class="grid-2" style="margin-bottom:20px;align-items:stretch;">
+    <div class="card" style="border-top:3px solid {{ 'var(--malignant)' if is_mal else 'var(--benign)' }};display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+      <div class="card-head" style="margin-bottom:0;">
+        <div>
+          <div class="card-title">AI Inspection Result</div>
+          <div class="card-sub">Quantitative malignancy risk assessment</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          {% if is_mal %}
+            <span class="chip chip-malignant" style="font-size:12.5px;padding:5px 12px;">Prediction: Malignant</span>
+          {% else %}
+            <span class="chip chip-benign" style="font-size:12.5px;padding:5px 12px;">Prediction: Benign</span>
+          {% endif %}
+          {% if analysis.analysis_status == 'confirmed' %}
+            <span class="chip chip-teal">Saved Report</span>
+          {% else %}
+            <span class="chip chip-warn">Pending Review</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="padding:16px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <div class="section-label">AI-Estimated Malignancy Probability</div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 10px;">
+          <span style="font-size:36px;font-weight:800;letter-spacing:-0.03em;color:{{ 'var(--malignant)' if is_mal else 'var(--benign)' }};">
+            {{ prob_pct }}%
+          </span>
+          <span class="chip {{ score_band.chip_class }}" style="font-size:12px;">{{ score_band.label }}</span>
+        </div>
+        <div class="prob-bar-bg">
+          <div class="prob-bar-fill" style="width:0%;background:{{ 'var(--malignant)' if is_mal else 'var(--teal)' }};" data-bar-width="{{ prob_pct }}%"></div>
+        </div>
+        <div class="prob-labels">
+          <span>0% (Low)</span>
+          <span>50%</span>
+          <span>100% (High)</span>
+        </div>
+      </div>
+
+      <div style="font-size:13px;color:var(--text-sec);line-height:1.55;">
+        <strong style="color:var(--text-primary);">Interpretation:</strong> {{ score_band.detail }}
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+      <div class="card-head" style="margin-bottom:0;">
+        <div>
+          <div class="card-title">Patient &amp; Scan Details</div>
+          <div class="card-sub">Linked clinical profile and input framing metadata</div>
+        </div>
+        {% if patient %}
+          <a href="{{ url_for('patient_detail', patient_uid=patient.patient_uid) }}" class="btn btn-outline btn-sm no-print">Open Profile</a>
+        {% endif %}
+      </div>
+
+      <div class="kv-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+        <div>
+          <div class="kv-item-label">Patient Name</div>
+          <div class="kv-item-value">{{ patient.full_name if patient else 'Unknown Patient' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Patient UID</div>
+          <div class="kv-item-value">{{ patient.patient_uid if patient else '—' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Patient Age</div>
+          <div class="kv-item-value">{{ (patient.age ~ ' years') if patient else '—' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Hospital MRN</div>
+          <div class="kv-item-value">{{ patient.hospital_patient_id if (patient and patient.hospital_patient_id) else 'Not recorded' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Input Framing</div>
+          <div class="kv-item-value">
+            {% if analysis.image_type == 'full_mammogram' %}
+              Full Mammogram Image
+            {% elif analysis.image_type == 'roi_crop' %}
+              Focused Lesion Crop (ROI)
+            {% else %}
+              {{ analysis.image_type | replace('_', ' ') | title if analysis.image_type else 'Standardized Input' }}
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          <div class="kv-item-label">Report Status</div>
+          <div class="kv-item-value">
+            {{ 'Saved Report (Confirmed)' if analysis.analysis_status == 'confirmed' else 'Pending Clinician Review' }}
+          </div>
+        </div>
+      </div>
+
+      <div style="padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);">
+        {% if is_mal %}
+          Elevated malignancy risk warrants thorough radiological review and correlation with clinical findings.
+        {% else %}
+          A benign AI prediction does not confirm absence of malignancy; correlate with full clinical examination.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ── Interactive Mammogram & AI Attention Visualization Panel ── #}
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-head">
+      <div>
+        <div class="card-title">AI Attention Visualization</div>
+        <div class="card-sub">Click any image to inspect fullscreen, or adjust zoom controls</div>
+      </div>
+      {% if is_mal %}
+        <span class="chip chip-malignant">Malignant Attention Overlay Active</span>
+      {% else %}
+        <span class="chip chip-teal">Standard Review View</span>
+      {% endif %}
+    </div>
+
+    {% if is_mal %}
+      <div class="img-viewer-bar no-print">
+        <div class="img-tabs" role="tablist" aria-label="Imaging view modes">
+          <button type="button" class="img-tab active" data-panel="panel-duo">Side-by-Side Comparison</button>
+          <button type="button" class="img-tab" data-panel="panel-scan">Uploaded Mammogram</button>
+          <button type="button" class="img-tab" data-panel="panel-attention">AI Attention Overlay</button>
+        </div>
+
+        <div class="img-zoom-controls" aria-label="Image zoom controls">
+          <button type="button" class="zoom-btn active" data-zoom-level="1">1×</button>
+          <button type="button" class="zoom-btn" data-zoom-level="1.5">1.5×</button>
+          <button type="button" class="zoom-btn" data-zoom-level="2">2×</button>
+          <button type="button" class="zoom-btn" id="expand-scan-btn">Expand</button>
+        </div>
+      </div>
+
+      <div id="panel-duo" class="img-panel active">
+        <div class="img-duo">
+          <div class="img-preview-box">
+            <div class="img-preview-stage">
+              <img src="{{ url_for('secure_media', analysis_uid=analysis.analysis_uid, kind='scan') }}" alt="Uploaded mammogram scan">
+            </div>
+            <div class="img-caption">Uploaded Mammogram</div>
+          </div>
+          <div class="img-preview-box">
+            <div class="img-preview-stage">
+              <img src="{{ url_for('secure_media', analysis_uid=analysis.analysis_uid, kind='gradcam') }}" alt="AI attention visualization highlighting regions influencing malignant prediction">
+            </div>
+            <div class="img-caption">AI Attention Visualization (Malignant Focus)</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-scan" class="img-panel">
+        <div class="img-preview-box" style="max-width:560px;margin:0 auto;">
+          <div class="img-preview-stage">
+            <img src="{{ url_for('secure_media', analysis_uid=analysis.analysis_uid, kind='scan') }}" alt="Uploaded mammogram scan">
+          </div>
+          <div class="img-caption">Uploaded Mammogram</div>
+        </div>
+      </div>
+
+      <div id="panel-attention" class="img-panel">
+        <div class="img-preview-box" style="max-width:560px;margin:0 auto;">
+          <div class="img-preview-stage">
+            <img src="{{ url_for('secure_media', analysis_uid=analysis.analysis_uid, kind='gradcam') }}" alt="AI attention visualization highlighting regions influencing malignant prediction">
+          </div>
+          <div class="img-caption">AI Attention Visualization (Malignant Focus)</div>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:16px;margin-bottom:0;">
+        <div>
+          <strong>Interpretation Notice:</strong>
+          This visualization highlights image regions that influenced the AI model. It is not a confirmed cancer boundary or medical diagnosis.
+        </div>
+      </div>
+
+    {% else %}
+      <div class="img-viewer-bar no-print">
+        <div style="font-size:13px;font-weight:600;color:var(--text-sec);">Uploaded Mammogram Inspection</div>
+        <div class="img-zoom-controls" aria-label="Image zoom controls">
+          <button type="button" class="zoom-btn active" data-zoom-level="1">1×</button>
+          <button type="button" class="zoom-btn" data-zoom-level="1.5">1.5×</button>
+          <button type="button" class="zoom-btn" data-zoom-level="2">2×</button>
+          <button type="button" class="zoom-btn" id="expand-scan-btn">Expand</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:20px;align-items:center;">
+        <div class="img-preview-box" style="max-width:460px;">
+          <div class="img-preview-stage">
+            <img src="{{ url_for('secure_media', analysis_uid=analysis.analysis_uid, kind='scan') }}" alt="Uploaded mammogram scan">
+          </div>
+          <div class="img-caption">Uploaded Mammogram</div>
+        </div>
+        <div style="padding:20px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);">
+          <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">
+            No malignant-focused visualization is displayed for this scan.
+          </div>
+          <p style="font-size:13.5px;color:var(--text-sec);line-height:1.6;">
+            Malignant attention overlays are displayed strictly for malignant predictions. A benign prediction does not confirm that cancer is absent and must be evaluated alongside complete clinical history and standard imaging review.
+          </p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  {# ── Clinician Notes & Report Confirmation ── #}
+  <div class="grid-2" style="margin-bottom:20px;align-items:start;">
+    <div class="card no-print">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Clinician Notes &amp; Confirmation</div>
+          <div class="card-sub">Record radiological observations and save this report</div>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('confirm_result', analysis_uid=analysis.analysis_uid) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="clinician-notes">Radiologist Observations &amp; Follow-Up Plan</label>
+          <textarea id="clinician-notes" name="notes" rows="4"
+                    placeholder="Enter breast density impression, lesion morphology comments, BI-RADS correlation, or recommended follow-up...">{{ analysis.notes or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+          {{ 'Update Saved Report & Notes' if analysis.analysis_status == 'confirmed' else 'Confirm & Save Report to Patient Record' }}
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Saved Observations</div>
+          <div class="card-sub">Clinical annotation stored on this inspection</div>
+        </div>
+        {% if analysis.analysis_status == 'confirmed' %}
+          <span class="chip chip-teal">Saved Report</span>
+        {% endif %}
+      </div>
+
+      {% if analysis.notes %}
+        <div style="padding:14px 16px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13.5px;line-height:1.65;color:var(--text-primary);white-space:pre-line;">
+          {{ analysis.notes }}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:26px 16px;">
+          <p>No clinician notes have been saved for this inspection yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>Medical Decision Support Disclaimer:</strong>
+    MammoScan AI outputs quantitative risk estimates strictly to assist qualified healthcare professionals. Final diagnostic decisions, staging, and patient management remain the sole responsibility of the attending clinician.
+  </div>
+</div>
+
+{# ── Interactive Fullscreen Mammogram Lightbox Modal ── #}
+<div id="img-lightbox-modal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+  <div class="modal-card lightbox-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <strong id="lightbox-caption" style="font-size:14px;color:#e2edf8;">Mammogram Inspection Image</strong>
+      <button type="button" id="close-lightbox-btn" class="btn btn-outline btn-sm" style="background:#13243f;color:#e2edf8;border-color:#2b4670;">Close (Esc)</button>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="" alt="Expanded mammogram inspection view">
+    </div>
+  </div>
+</div>
+{% endblock %}

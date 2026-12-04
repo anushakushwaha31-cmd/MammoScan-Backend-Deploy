@@ -1,0 +1,5 @@
+Experiment,Description,Best_Epoch,Val_AUROC,Val_PRAUC,Val_Accuracy,Sens_at_90Spec,Val_Brier,Val_Loss
+exp1_class_weighted_bce,Class-Weighted BCE with Shuffled Sampling,4,0.6862,0.6139,0.5603,0.1905,0.2328,0.7691
+baseline_convnext,"Stage 3 Baseline (LR 1e-4, wd 0.05, WeightedSampler, BCE)",4,0.6626,0.5903,0.6078,0.1762,0.2371,0.6672
+exp3_optimized_convnext,"Optimized (LR 1.5e-4, wd 0.01, 7 ep, Affine Aug)",3,0.5886,0.5577,0.5474,0.181,0.2758,0.7517
+exp2_focal_loss,"Focal Loss (gamma=2.0, alpha=0.55)",2,0.5587,0.5098,0.4526,0.1333,0.2635,0.0965

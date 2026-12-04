@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} — Patient Record — MammoScan AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <span>/</span>
+    <a href="{{ url_for('patients_dashboard') }}">Patient Records</a>
+    <span>/</span>
+    <span>{{ patient.patient_uid }}</span>
+  </nav>
+
+  {# ── Profile Header Banner ── #}
+  <div class="card" style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div class="avatar-badge" style="width:56px;height:56px;font-size:20px;">
+          {{ patient.full_name[:2] | upper }}
+        </div>
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h1 class="page-title" style="font-size:24px;">{{ patient.full_name }}</h1>
+            <span class="chip chip-teal">Consent Verified</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">
+            {{ patient.patient_uid }} · {{ patient.age }} years old
+            {% if patient.hospital_patient_id %} · Hospital MRN: {{ patient.hospital_patient_id }}{% endif %}
+            · Registered {{ patient.created_at.strftime('%d %b %Y') }}
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{{ url_for('analyze', patient_uid=patient.patient_uid) }}" class="btn btn-primary">+ Inspect New Scan</a>
+        <button type="button" id="delete-patient-btn" class="btn btn-danger-outline">Delete Record</button>
+      </div>
+    </div>
+  </div>
+
+  {# ── Side-by-Side Demographics & Clinical Context ── #}
+  <div class="grid-2" style="margin-bottom:20px;align-items:stretch;">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Demographics &amp; Contact</div>
+          <div class="card-sub">Patient identity and clinic reference metadata</div>
+        </div>
+      </div>
+      <div class="kv-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+        <div>
+          <div class="kv-item-label">Patient UID</div>
+          <div class="kv-item-value">{{ patient.patient_uid }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Age</div>
+          <div class="kv-item-value">{{ patient.age }} years</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Phone</div>
+          <div class="kv-item-value">{{ patient.phone or 'Not provided' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Email</div>
+          <div class="kv-item-value">{{ patient.email or 'Not provided' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Hospital MRN</div>
+          <div class="kv-item-value">{{ patient.hospital_patient_id or 'Not recorded' }}</div>
+        </div>
+        <div>
+          <div class="kv-item-label">Clinic</div>
+          <div class="kv-item-value">{{ patient.clinic_name or 'MammoScan Workspace' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Clinical Context &amp; History</div>
+          <div class="card-sub">Prior imaging history and presenting clinical notes</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div class="kv-item-label">Prior Breast History</div>
+          <div style="font-size:13.5px;color:var(--text-primary);line-height:1.55;margin-top:4px;white-space:pre-line;">
+            {{ patient.previous_breast_history or 'No prior breast history recorded.' }}
+          </div>
+        </div>
+        <div style="padding-top:12px;border-top:1px solid var(--border);">
+          <div class="kv-item-label">Clinical &amp; Referral Notes</div>
+          <div style="font-size:13.5px;color:var(--text-primary);line-height:1.55;margin-top:4px;white-space:pre-line;">
+            {{ patient.clinical_notes or 'No referral notes recorded.' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Patient Mammogram Scan History ── #}
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Mammogram Inspection History</div>
+        <div class="card-sub">All AI evaluations linked to {{ patient.full_name }}</div>
+      </div>
+      <a href="{{ url_for('analyze', patient_uid=patient.patient_uid) }}" class="btn btn-teal btn-sm">+ Inspect Another Scan</a>
+    </div>
+
+    {% if analyses %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Evaluated</th>
+              <th>Framing</th>
+              <th>Prediction</th>
+              <th>Probability</th>
+              <th>Status</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in analyses %}
+              <tr>
+                <td style="font-weight:700;">{{ a.analysis_uid }}</td>
+                <td style="font-size:12.5px;color:var(--text-muted);">{{ a.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                <td>
+                  {{ 'Full Mammogram' if a.image_type == 'full_mammogram' else 'Focused ROI' }}
+                </td>
+                <td>
+                  <span class="chip {{ 'chip-malignant' if a.predicted_class == 'MALIGNANT' else 'chip-benign' }}">
+                    {{ 'Malignant' if a.predicted_class == 'MALIGNANT' else 'Benign' }}
+                  </span>
+                </td>
+                <td>
+                  {% set p_val = (a.malignancy_probability * 100) | round(1) %}
+                  <div class="mini-prob-cell">
+                    <span>{{ p_val }}%</span>
+                    <span class="mini-prob-track">
+                      <span class="mini-prob-fill" style="width:{{ p_val }}%;background:{{ 'var(--malignant)' if a.predicted_class == 'MALIGNANT' else 'var(--teal)' }};"></span>
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span class="chip {{ 'chip-teal' if a.analysis_status == 'confirmed' else 'chip-warn' }}">
+                    {{ 'Saved Report' if a.analysis_status == 'confirmed' else 'Pending Review' }}
+                  </span>
+                </td>
+                <td style="text-align:right;">
+                  <a href="{{ url_for('view_result', analysis_uid=a.analysis_uid) }}" class="btn btn-outline btn-sm">View Report</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>No mammogram inspections have been completed for this patient yet.</p>
+        <a href="{{ url_for('analyze', patient_uid=patient.patient_uid) }}" class="btn btn-primary btn-sm" style="margin-top:10px;">Upload &amp; Inspect First Scan</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Delete Confirmation Modal ── #}
+<div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="modal-card">
+    <h2 id="delete-modal-title" style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:8px;">
+      Delete Patient Record?
+    </h2>
+    <p style="font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:20px;">
+      This action will permanently remove <strong>{{ patient.full_name }}</strong> ({{ patient.patient_uid }}) along with all associated mammogram scans and AI inspection reports. This cannot be undone.
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button type="button" id="cancel-delete-btn" class="btn btn-outline">Cancel</button>
+      <form method="POST" action="{{ url_for('delete_patient', patient_uid=patient.patient_uid) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">Delete Permanently</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

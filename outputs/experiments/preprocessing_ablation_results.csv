@@ -1,0 +1,5 @@
+Experiment,Description,Best_Epoch,Val_AUROC,Val_PRAUC,Val_Accuracy,Sens_at_90Spec,Val_Brier,Val_Loss
+EXP_B,Norm + CLAHE + HighPass (Baseline),4,0.6626,0.5903,0.6078,0.1762,0.2371,0.6672
+EXP_A,Grayscale Replicated (3x),2,0.6374,0.5871,0.4526,0.2,0.3382,0.8952
+EXP_C,Norm + CLAHE (No HighPass),5,0.609,0.5353,0.5237,0.1381,0.2505,0.6943
+EXP_D,Norm + HighPass (No CLAHE),4,0.5912,0.5222,0.5474,0.1381,0.2729,0.7446

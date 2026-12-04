@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan History — MammoScan AI</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("mammoscan_theme") || "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="history">
+
+<nav class="navbar" id="app-navbar" aria-label="Primary navigation"></nav>
+
+<main class="page">
+  <div class="container" id="flash-container"></div>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span>/</span>
+      <span>Scan History</span>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Scan Inspection History</h1>
+        <p class="page-desc">Filter and review completed mammogram inspections, probability scores, and report statuses.</p>
+      </div>
+      <a href="analyze.html" class="btn btn-primary">+ Inspect New Mammogram</a>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:22px;">
+      <div class="stat-card">
+        <div class="stat-card-top"><span class="stat-label">Total Inspections</span><span class="stat-icon navy">SC</span></div>
+        <div class="stat-value" id="hist-total" data-countup="0">0</div>
+        <div class="stat-sub">Across all registered patients</div>
+      </div>
+      <div class="stat-card benign">
+        <div class="stat-card-top"><span class="stat-label">Saved Reports</span><span class="stat-icon green">OK</span></div>
+        <div class="stat-value" id="hist-saved" data-countup="0">0</div>
+        <div class="stat-sub">Confirmed with clinician sign-off</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-card-top"><span class="stat-label">Pending Review</span><span class="stat-icon amber">PR</span></div>
+        <div class="stat-value" id="hist-pending" data-countup="0">0</div>
+        <div class="stat-sub">Awaiting clinical confirmation</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="history-filter-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--border);">
+        <div class="form-group" style="flex:1;min-width:220px;">
+          <label for="history-q">Search Patient or Report</label>
+          <input type="text" id="history-q" name="q" placeholder="Name, Patient UID, MRN, or Report UID...">
+        </div>
+        <div class="form-group" style="min-width:160px;">
+          <label for="history-result">Prediction</label>
+          <select id="history-result" name="result">
+            <option value="">All Predictions</option>
+            <option value="BENIGN">Benign</option>
+            <option value="MALIGNANT">Malignant</option>
+          </select>
+        </div>
+        <div class="form-group" style="min-width:170px;">
+          <label for="history-status">Report Status</label>
+          <select id="history-status" name="status">
+            <option value="">All Statuses</option>
+            <option value="confirmed">Saved Report</option>
+            <option value="pending_review">Pending Review</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary">Apply Filters</button>
+          <a href="history.html" id="history-reset-btn" class="btn btn-outline" style="display:none;">Reset</a>
+        </div>
+      </form>
+
+      <div id="history-table-wrap"><div class="empty-state"><p>Loading inspection history...</p></div></div>
+      <div id="history-pagination" class="pagination"></div>
+    </div>
+  </div>
+</main>
+
+<footer id="app-footer"></footer>
+
+<script src="config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/api-client.js"></script>
+</body>
+</html>

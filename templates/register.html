@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Register Patient — MammoScan AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <span>/</span>
+    <span>Register Patient</span>
+  </nav>
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Patient Registration</h1>
+      <p class="page-desc">Capture patient identity, contact details, and clinical context before uploading mammogram imagery.</p>
+    </div>
+    <a href="{{ url_for('patients_dashboard') }}" class="btn btn-outline">View Patient Directory</a>
+  </div>
+
+  {% set data = form_data or {} %}
+  {% set errs = errors or {} %}
+
+  <div class="split-layout">
+    <div class="card">
+      {% if duplicate_patient %}
+        <div class="alert alert-warning" style="margin-bottom:22px;">
+          <div>
+            <strong>Possible Duplicate Patient Found</strong>
+            <div style="margin-top:4px;font-size:13px;">
+              An existing patient record matches these details:
+              <strong>{{ duplicate_patient.full_name }}</strong> ({{ duplicate_patient.patient_uid }}, Age {{ duplicate_patient.age }}).
+            </div>
+            <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="{{ url_for('patient_detail', patient_uid=duplicate_patient.patient_uid) }}" class="btn btn-outline btn-sm">Open Existing Record</a>
+              <a href="{{ url_for('analyze', patient_uid=duplicate_patient.patient_uid) }}" class="btn btn-teal btn-sm">Inspect Scan for Existing Patient</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('register_patient') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {# ── Section 1: Patient Identity ── #}
+        <div class="form-section">
+          <div class="form-section-title">
+            <span class="section-badge">1</span>
+            <span>Patient Identity</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="full_name">Full Name <span class="req">*</span></label>
+              <input type="text" id="full_name" name="full_name" required maxlength="150"
+                     placeholder="e.g. Ananya Deshmukh"
+                     value="{{ data.get('full_name', '') }}">
+              {% if errs.get('full_name') %}
+                <span class="field-error">{{ errs.get('full_name') }}</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="age">Age (Years) <span class="req">*</span></label>
+              <input type="number" id="age" name="age" required min="18" max="120"
+                     placeholder="18–120"
+                     value="{{ data.get('age', '') }}">
+              {% if errs.get('age') %}
+                <span class="field-error">{{ errs.get('age') }}</span>
+              {% else %}
+                <span class="field-hint">Adult screening cohort (18 to 120 years).</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group full">
+              <label for="hospital_patient_id">Hospital MRN / Reference ID</label>
+              <input type="text" id="hospital_patient_id" name="hospital_patient_id" maxlength="80"
+                     placeholder="Optional hospital record number (e.g. MRN-2026-041)"
+                     value="{{ data.get('hospital_patient_id', '') }}">
+              <span class="field-hint">Links this MammoScan profile to your clinic's medical record numbering.</span>
+            </div>
+          </div>
+        </div>
+
+        {# ── Section 2: Contact Details ── #}
+        <div class="form-section">
+          <div class="form-section-title">
+            <span class="section-badge">2</span>
+            <span>Contact Details</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" maxlength="25"
+                     placeholder="+91 98765 43210"
+                     value="{{ data.get('phone', '') }}">
+              {% if errs.get('phone') %}
+                <span class="field-error">{{ errs.get('phone') }}</span>
+              {% else %}
+                <span class="field-hint">Optional follow-up telephone number.</span>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" maxlength="150"
+                     placeholder="patient@example.com"
+                     value="{{ data.get('email', '') }}">
+              {% if errs.get('email') %}
+                <span class="field-error">{{ errs.get('email') }}</span>
+              {% else %}
+                <span class="field-hint">Optional patient email for appointment reference.</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {# ── Section 3: Clinical Context & Consent ── #}
+        <div class="form-section">
+          <div class="form-section-title">
+            <span class="section-badge">3</span>
+            <span>Clinical Context &amp; Consent</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="previous_breast_history">Prior Breast Imaging or Clinical History</label>
+              <textarea id="previous_breast_history" name="previous_breast_history"
+                        placeholder="Prior biopsies, baseline mammograms, surgeries, or family history...">{{ data.get('previous_breast_history', '') }}</textarea>
+            </div>
+
+            <div class="form-group full">
+              <label for="clinical_notes">Presenting Symptoms &amp; Referral Notes</label>
+              <textarea id="clinical_notes" name="clinical_notes"
+                        placeholder="Side/quadrant observations, palpation notes, or referring physician comments...">{{ data.get('clinical_notes', '') }}</textarea>
+            </div>
+
+            <div class="form-group full">
+              <label class="checkbox-row" for="consent_status">
+                <input type="checkbox" id="consent_status" name="consent_status" value="on"
+                       {% if data.get('consent_status') %}checked{% endif %}>
+                <div>
+                  <div style="font-size:13.5px;font-weight:700;color:var(--text-primary);">
+                    Verified Patient Consent <span class="req">*</span>
+                  </div>
+                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
+                    I confirm that informed patient consent has been obtained to securely store demographic information, mammogram imagery, and AI inspection reports.
+                  </div>
+                </div>
+              </label>
+              {% if errs.get('consent_status') %}
+                <span class="field-error">{{ errs.get('consent_status') }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:6px;">
+          <a href="{{ url_for('index') }}" class="btn btn-outline">Cancel</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            {% if duplicate_patient %}
+              <button type="submit" name="force_duplicate" value="1" class="btn btn-teal btn-lg">
+                Confirm &amp; Register Anyway →
+              </button>
+            {% else %}
+              <button type="submit" class="btn btn-primary btn-lg">
+                Register Patient &amp; Continue to Upload →
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {# ── Sticky Intake Guide Aside ── #}
+    <aside class="sticky-aside">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Patient Intake Guide</div>
+            <div class="card-sub">Standard pre-imaging workflow</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:13px;color:var(--text-muted);">
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span class="section-badge" style="width:22px;height:22px;font-size:11px;flex-shrink:0;">1</span>
+            <div>
+              <strong style="color:var(--text-primary);display:block;">Unique Profile Creation</strong>
+              Each patient receives a unique clinical UID (e.g. PAT-...) tied solely to your authorized radiology workspace.
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span class="section-badge" style="width:22px;height:22px;font-size:11px;flex-shrink:0;">2</span>
+            <div>
+              <strong style="color:var(--text-primary);display:block;">Duplicate Protection</strong>
+              Matching hospital MRNs or identical name-and-age entries trigger an automatic review prompt before saving.
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span class="section-badge" style="width:22px;height:22px;font-size:11px;flex-shrink:0;">3</span>
+            <div>
+              <strong style="color:var(--text-primary);display:block;">Direct Handoff to Upload</strong>
+              Upon registration, you are routed straight to mammogram upload with this patient pre-selected.
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer-box" style="margin-top:18px;font-size:12px;">
+          <strong>Privacy Notice:</strong> Patient profiles and uploaded images remain private to the registering clinician account and are stored behind authenticated access controls.
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

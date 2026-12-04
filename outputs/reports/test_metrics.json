@@ -1,0 +1,80 @@
+{
+    "evaluation_cohort": "Untouched Test Partition",
+    "sample_size_images": 464,
+    "sample_size_patients": 235,
+    "class_distribution": {
+        "benign": 257,
+        "malignant": 207,
+        "prevalence": 0.4461
+    },
+    "model_architecture": "ConvNeXt-Tiny",
+    "checkpoint_evaluated": "outputs/checkpoints/mammoscan_selected_best.pt",
+    "frozen_operating_threshold": 0.381,
+    "frozen_temperature_parameter": 1.3092,
+    "point_estimates": {
+        "auroc": 0.6398,
+        "pr_auc": 0.5949,
+        "accuracy": 0.6034,
+        "balanced_accuracy": 0.6025,
+        "sensitivity": 0.5942,
+        "specificity": 0.6109,
+        "precision": 0.5516,
+        "f1_score": 0.5721,
+        "brier_score_raw": 0.2356,
+        "brier_score_calibrated": 0.2326,
+        "expected_calibration_error": 0.0628
+    },
+    "confusion_matrix": {
+        "true_negatives": 157,
+        "false_positives": 100,
+        "false_negatives": 84,
+        "true_positives": 123
+    },
+    "patient_level_bootstrap_95_ci": {
+        "auroc": {
+            "mean": 0.6410407543320571,
+            "ci_lower_95": 0.5822898788570277,
+            "ci_upper_95": 0.7022290799560629
+        },
+        "prauc": {
+            "mean": 0.5972670098539912,
+            "ci_lower_95": 0.5121025296666458,
+            "ci_upper_95": 0.6756236561642213
+        },
+        "accuracy": {
+            "mean": 0.6049431943457273,
+            "ci_lower_95": 0.5550190609951846,
+            "ci_upper_95": 0.654718358195296
+        },
+        "balanced_accuracy": {
+            "mean": 0.6039639315071147,
+            "ci_lower_95": 0.5535528273809525,
+            "ci_upper_95": 0.6556684943132153
+        },
+        "sensitivity": {
+            "mean": 0.5953801842268617,
+            "ci_lower_95": 0.518205635770843,
+            "ci_upper_95": 0.6666666666666666
+        },
+        "specificity": {
+            "mean": 0.6125476787873677,
+            "ci_lower_95": 0.5390486564996368,
+            "ci_upper_95": 0.6770490024338445
+        },
+        "precision": {
+            "mean": 0.5524606205650282,
+            "ci_lower_95": 0.47109803921568627,
+            "ci_upper_95": 0.6309182290490174
+        },
+        "f1": {
+            "mean": 0.5721998665191679,
+            "ci_lower_95": 0.5067033075650537,
+            "ci_upper_95": 0.6327521168905583
+        },
+        "brier": {
+            "mean": 0.23527210803329945,
+            "ci_lower_95": 0.21567432656884195,
+            "ci_upper_95": 0.25504202023148537
+        }
+    }
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inspection Report — MammoScan AI</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("mammoscan_theme") || "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="result">
+
+<nav class="navbar" id="app-navbar" aria-label="Primary navigation"></nav>
+
+<main class="page">
+  <div class="container" id="flash-container"></div>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span>/</span>
+      <a id="res-bc-patient" href="#" style="display:none;"></a>
+      <span id="res-bc-sep" style="display:none;">/</span>
+      <span id="res-bc-uid">Inspection Report</span>
+    </nav>
+
+    <div id="result-alert"></div>
+
+    <div class="page-head" style="margin-bottom:18px;">
+      <div>
+        <div class="section-label">Diagnostic Inspection Summary</div>
+        <h1 class="page-title">Mammogram Inspection Report</h1>
+        <p class="page-desc" id="res-header-meta">Loading report metadata...</p>
+      </div>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="res-back-patient" href="#" class="btn btn-outline" style="display:none;">Back to Patient</a>
+        <a href="history.html" class="btn btn-outline">Scan History</a>
+        <a id="res-inspect-another" href="analyze.html" class="btn btn-teal">Inspect Another Scan</a>
+        <button type="button" id="print-report-btn" class="btn btn-primary">Print Report</button>
+      </div>
+    </div>
+
+    <div id="full-mammo-notice" class="alert alert-warning" style="margin-bottom:18px;display:none;">
+      <div>
+        <strong>Full Mammogram Upload Notice:</strong>
+        This inspection was executed on a full-field mammogram image rather than a tight lesion crop. Verify subtle localized findings with targeted magnification or additional diagnostic views as clinically appropriate.
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;align-items:stretch;">
+      <div class="card" id="res-prediction-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div class="card-head" style="margin-bottom:0;">
+          <div>
+            <div class="card-title">AI Inspection Result</div>
+            <div class="card-sub">Quantitative malignancy risk assessment</div>
+          </div>
+          <div id="res-chips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+
+        <div style="padding:16px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);">
+          <div class="section-label">AI-Estimated Malignancy Probability</div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 10px;">
+            <span id="res-prob-value" style="font-size:36px;font-weight:800;letter-spacing:-0.03em;">—</span>
+            <span id="res-score-band" class="chip chip-teal" style="font-size:12px;">—</span>
+          </div>
+          <div class="prob-bar-bg">
+            <div class="prob-bar-fill" id="res-prob-bar" style="width:0%;" data-bar-width="0%"></div>
+          </div>
+          <div class="prob-labels"><span>0% (Low)</span><span>50%</span><span>100% (High)</span></div>
+        </div>
+
+        <div id="res-interp" style="font-size:13px;color:var(--text-sec);line-height:1.55;"></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div class="card-head" style="margin-bottom:0;">
+          <div><div class="card-title">Patient &amp; Scan Details</div><div class="card-sub">Linked clinical profile and input framing metadata</div></div>
+          <a id="res-open-profile" href="#" class="btn btn-outline btn-sm no-print" style="display:none;">Open Profile</a>
+        </div>
+
+        <div class="kv-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+          <div><div class="kv-item-label">Patient Name</div><div class="kv-item-value" id="res-pt-name">—</div></div>
+          <div><div class="kv-item-label">Patient UID</div><div class="kv-item-value" id="res-pt-uid">—</div></div>
+          <div><div class="kv-item-label">Patient Age</div><div class="kv-item-value" id="res-pt-age">—</div></div>
+          <div><div class="kv-item-label">Hospital MRN</div><div class="kv-item-value" id="res-pt-mrn">—</div></div>
+          <div><div class="kv-item-label">Input Framing</div><div class="kv-item-value" id="res-framing">—</div></div>
+          <div><div class="kv-item-label">Report Status</div><div class="kv-item-value" id="res-status-text">—</div></div>
+        </div>
+
+        <div id="res-clinical-note" style="padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-head">
+        <div>
+          <div class="card-title">AI Attention Visualization</div>
+          <div class="card-sub">Click any image to inspect fullscreen, or adjust zoom controls</div>
+        </div>
+        <span id="res-viz-chip" class="chip chip-teal">Loading...</span>
+      </div>
+      <div id="res-viz-body"><div class="empty-state"><p>Loading scan images...</p></div></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;align-items:start;">
+      <div class="card no-print">
+        <div class="card-head">
+          <div><div class="card-title">Clinician Notes &amp; Confirmation</div><div class="card-sub">Record radiological observations and save this report</div></div>
+        </div>
+        <form id="confirm-result-form">
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="clinician-notes">Radiologist Observations &amp; Follow-Up Plan</label>
+            <textarea id="clinician-notes" name="notes" rows="4" placeholder="Enter breast density impression, lesion morphology comments, BI-RADS correlation, or recommended follow-up..."></textarea>
+          </div>
+          <button type="submit" id="confirm-notes-btn" class="btn btn-primary btn-lg" style="width:100%;">
+            Confirm &amp; Save Report to Patient Record
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Saved Observations</div><div class="card-sub">Clinical annotation stored on this inspection</div></div>
+          <span id="saved-badge" class="chip chip-teal" style="display:none;">Saved Report</span>
+        </div>
+        <div id="saved-observations-body"><div class="empty-state" style="padding:26px 16px;"><p>Loading notes...</p></div></div>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <strong>Medical Decision Support Disclaimer:</strong>
+      MammoScan AI outputs quantitative risk estimates strictly to assist qualified healthcare professionals. Final diagnostic decisions, staging, and patient management remain the sole responsibility of the attending clinician.
+    </div>
+  </div>
+</main>
+
+<div id="img-lightbox-modal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+  <div class="modal-card lightbox-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <strong id="lightbox-caption" style="font-size:14px;color:#e2edf8;">Mammogram Inspection Image</strong>
+      <button type="button" id="close-lightbox-btn" class="btn btn-outline btn-sm" style="background:#13243f;color:#e2edf8;border-color:#2b4670;">Close (Esc)</button>
+    </div>
+    <div class="lightbox-img-wrap"><img id="lightbox-img" src="" alt="Expanded mammogram inspection view"></div>
+  </div>
+</div>
+
+<footer id="app-footer"></footer>
+
+<script src="config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/api-client.js"></script>
+</body>
+</html>

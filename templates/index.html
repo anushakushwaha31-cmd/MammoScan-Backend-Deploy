@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MammoScan AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  {% if not current_user %}
+    <div class="dash-hero" style="margin-top:8px;">
+      <svg class="dash-hero-bg" viewBox="0 0 360 280" fill="none" aria-hidden="true">
+        <circle cx="230" cy="140" r="115" stroke="#5eead4" stroke-width="1" stroke-dasharray="5 7"/>
+        <circle cx="230" cy="140" r="78" stroke="#7dd3fc" stroke-width="1"/>
+        <circle cx="230" cy="140" r="40" stroke="#5eead4" stroke-width="1.2"/>
+        <path d="M230 15V265 M105 140H355" stroke="#7dd3fc" stroke-width="0.9"/>
+      </svg>
+      <div class="dash-hero-copy">
+        <span class="dash-hero-kicker">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Clinical Breast Imaging Decision Support
+        </span>
+        <h1>MammoScan AI Clinical Workspace</h1>
+        <p>A focused radiology platform for structured patient intake, mammogram quality inspection, calibrated malignancy risk estimation, and clinician-confirmed reporting.</p>
+      </div>
+      <div class="dash-hero-actions">
+        <a href="{{ url_for('login') }}" class="btn btn-hero-light btn-lg">Sign In to Workspace →</a>
+        <a href="{{ url_for('signup') }}" class="btn btn-hero-teal btn-lg">Create Account</a>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="stat-icon teal" style="margin-bottom:14px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Structured Patient Intake</h3>
+        <p style="font-size:13.5px;color:var(--text-sec);">Record patient demographics, hospital identifiers, clinical context, and verified patient consent prior to imaging.</p>
+      </div>
+      <div class="card">
+        <div class="stat-icon navy" style="margin-bottom:14px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">AI Mammogram Inspection</h3>
+        <p style="font-size:13.5px;color:var(--text-sec);">Upload focused lesion crops or full mammograms for quantitative malignancy probability estimation and visual attention review.</p>
+      </div>
+      <div class="card">
+        <div class="stat-icon green" style="margin-bottom:14px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Clinician-Confirmed Reports</h3>
+        <p style="font-size:13.5px;color:var(--text-sec);">Document radiology observations, print formal inspection reports, and track longitudinal scan history securely.</p>
+      </div>
+    </div>
+
+  {% else %}
+    {% set total_patients = db_stats.total_patients or 0 %}
+    {% set total_scans = db_stats.total_analyses or 0 %}
+    {% set confirmed_scans = db_stats.confirmed_analyses or 0 %}
+    {% set pending_scans = db_stats.pending_analyses or 0 %}
+    {% set completion_pct = ((confirmed_scans * 100) / total_scans) | round(0) | int if total_scans > 0 else 0 %}
+    {% set pending_pct = (100 - completion_pct) if total_scans > 0 else 0 %}
+
+    {# ── 1. Panoramic Welcome & Integrated Report Completion Glass Widget ── #}
+    <div class="dash-hero">
+      <svg class="dash-hero-bg" viewBox="0 0 360 280" fill="none" aria-hidden="true">
+        <circle cx="230" cy="140" r="115" stroke="#5eead4" stroke-width="1" stroke-dasharray="5 7"/>
+        <circle cx="230" cy="140" r="78" stroke="#7dd3fc" stroke-width="1"/>
+        <circle cx="230" cy="140" r="40" stroke="#5eead4" stroke-width="1.2"/>
+        <path d="M230 15V265 M105 140H355" stroke="#7dd3fc" stroke-width="0.9"/>
+      </svg>
+
+      <div class="dash-hero-split">
+        <div class="dash-hero-copy">
+          <span class="dash-hero-kicker">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Clinical Radiology Workspace
+          </span>
+          <h1>Welcome back, {{ current_user.full_name }}</h1>
+          <p>Streamline patient registration, evaluate mammogram scans with AI malignancy estimation, and confirm radiology reports from one unified command view.</p>
+
+          <div class="dash-hero-actions" style="margin-top:1.25rem;">
+            <a href="{{ url_for('register_patient') }}" class="btn btn-hero-light btn-lg">+ Register Patient</a>
+            <a href="{{ url_for('analyze') }}" class="btn btn-hero-teal btn-lg">Inspect Mammogram →</a>
+          </div>
+        </div>
+
+        <div class="dash-hero-glass chart-interactive-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0.85rem;">
+            <div>
+              <div style="font-size:0.9rem;font-weight:700;color:#ffffff;">Report Completion</div>
+              <div style="font-size:0.74rem;color:rgba(226,240,249,0.75);">Hover to inspect sign-off breakdown</div>
+            </div>
+            <span class="chip" style="background:rgba(45,212,191,0.2);color:#7ef4e1;">{{ completion_pct }}% Saved</span>
+          </div>
+
+          <div class="ring-card" style="gap:1rem;">
+            {% set circ = 263.89 %}
+            {% set offset = (circ * (100 - completion_pct) / 100) | round(2) %}
+            <div class="ring-wrap" tabindex="0"
+                 data-chart-tip="Saved: {{ confirmed_scans }} ({{ completion_pct }}%) · Pending: {{ pending_scans }} ({{ pending_pct }}%)">
+              <svg class="ring-svg" viewBox="0 0 104 104" width="96" height="96" style="width:96px;height:96px;" aria-label="{{ completion_pct }} percent confirmed reports">
+                <circle class="ring-track" cx="52" cy="52" r="42" stroke-width="9"></circle>
+                <circle class="ring-fill" cx="52" cy="52" r="42" stroke="#2dd4bf" stroke-width="9"
+                        stroke-dasharray="{{ circ }}"
+                        stroke-dashoffset="{{ circ }}"
+                        data-ring-offset="{{ offset }}"
+                        transform="rotate(-90 52 52)"></circle>
+                <text x="52" y="50" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="800">{{ completion_pct }}%</text>
+                <text x="52" y="66" text-anchor="middle" fill="#94d8d1" font-size="9" font-weight="700" letter-spacing="0.6">SAVED</text>
+              </svg>
+            </div>
+
+            <div style="flex:1;min-width:155px;display:flex;flex-direction:column;gap:0.55rem;">
+              <div class="progress-row" tabindex="0"
+                   data-chart-tip="Saved Reports: {{ confirmed_scans }} of {{ total_scans }} total scans">
+                <div class="progress-row-head" style="margin-bottom:0.35rem;font-size:0.78rem;">
+                  <span style="color:#e2edf8;">Saved Reports</span>
+                  <span style="color:#5eead4;font-weight:700;">{{ confirmed_scans }} / {{ total_scans }}</span>
+                </div>
+                <div class="progress-track-sm">
+                  <div class="progress-fill-sm" style="width:0%;background:#2dd4bf;" data-bar-width="{{ completion_pct }}%"></div>
+                </div>
+              </div>
+
+              <div class="progress-row" tabindex="0"
+                   data-chart-tip="Pending Review: {{ pending_scans }} of {{ total_scans }} scans awaiting review">
+                <div class="progress-row-head" style="margin-bottom:0.35rem;font-size:0.78rem;">
+                  <span style="color:#e2edf8;">Pending Review</span>
+                  <span style="color:#fbbf24;font-weight:700;">{{ pending_scans }} / {{ total_scans }}</span>
+                </div>
+                <div class="progress-track-sm">
+                  <div class="progress-fill-sm" style="width:0%;background:#fbbf24;" data-bar-width="{{ pending_pct }}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:0.85rem;padding-top:0.65rem;border-top:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:rgba(226,240,249,0.78);">
+            <span>Review pending imaging findings</span>
+            <a href="{{ url_for('scan_history', status='pending_review') }}" style="color:#7ef4e1;font-weight:700;">Open Queue →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# ── 2. Unified Floating KPI Ribbon ── #}
+    <div class="kpi-ribbon">
+      <div class="kpi-segment">
+        <div class="stat-card-top">
+          <span class="stat-label">Registered Patients</span>
+          <span class="stat-icon navy">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <div class="stat-value" data-countup="{{ total_patients }}">{{ total_patients }}</div>
+          <span class="stat-ratio-pill">Active profiles</span>
+        </div>
+        <div class="stat-sub"><a href="{{ url_for('patients_dashboard') }}">Patient directory →</a></div>
+      </div>
+
+      <div class="kpi-segment teal">
+        <div class="stat-card-top">
+          <span class="stat-label">Scans Inspected</span>
+          <span class="stat-icon teal">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <div class="stat-value" data-countup="{{ total_scans }}">{{ total_scans }}</div>
+          <span class="stat-ratio-pill">Total scans</span>
+        </div>
+        <div class="stat-sub"><a href="{{ url_for('scan_history') }}">Scan history →</a></div>
+      </div>
+
+      <div class="kpi-segment benign">
+        <div class="stat-card-top">
+          <span class="stat-label">Saved Reports</span>
+          <span class="stat-icon green">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <div class="stat-value" data-countup="{{ confirmed_scans }}">{{ confirmed_scans }}</div>
+          <span class="stat-ratio-pill">{{ completion_pct }}% saved</span>
+        </div>
+        <div class="stat-sub"><a href="{{ url_for('scan_history', status='confirmed') }}">Confirmed reports →</a></div>
+      </div>
+
+      <div class="kpi-segment warning">
+        <div class="stat-card-top">
+          <span class="stat-label">Pending Review</span>
+          <span class="stat-icon amber">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <div class="stat-value" data-countup="{{ pending_scans }}">{{ pending_scans }}</div>
+          <span class="stat-ratio-pill">{{ pending_pct }}% queue</span>
+        </div>
+        <div class="stat-sub"><a href="{{ url_for('scan_history', status='pending_review') }}">Review queue →</a></div>
+      </div>
+    </div>
+
+    {# ── 3. Horizontal Quick Clinical Action Launcher Rail ── #}
+    <div class="action-rail">
+      <a href="{{ url_for('register_patient') }}" class="quick-action-tile">
+        <div class="action-icon navy">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-primary);">Register Patient</div>
+          <div style="font-size:12px;color:var(--text-sec);">Intake &amp; consent</div>
+        </div>
+        <span class="quick-action-tile-arrow">→</span>
+      </a>
+
+      <a href="{{ url_for('upload_scan') }}" class="quick-action-tile">
+        <div class="action-icon teal">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-primary);">Upload Scan</div>
+          <div style="font-size:12px;color:var(--text-sec);">Select patient &amp; frame</div>
+        </div>
+        <span class="quick-action-tile-arrow">→</span>
+      </a>
+
+      <a href="{{ url_for('analyze') }}" class="quick-action-tile">
+        <div class="action-icon green">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-primary);">Inspect Mammogram</div>
+          <div style="font-size:12px;color:var(--text-sec);">AI risk &amp; attention</div>
+        </div>
+        <span class="quick-action-tile-arrow">→</span>
+      </a>
+
+      <a href="{{ url_for('patients_dashboard') }}" class="quick-action-tile">
+        <div class="action-icon navy">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+        </div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text-primary);">Patient Records</div>
+          <div style="font-size:12px;color:var(--text-sec);">Directory &amp; history</div>
+        </div>
+        <span class="quick-action-tile-arrow">→</span>
+      </a>
+    </div>
+
+    {# ── 4. Asymmetric Clinical Activity & Recent Patients ── #}
+    <div class="grid-2-asym">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Recent Scan Activity</div>
+            <div class="card-sub">Latest AI evaluations and report statuses</div>
+          </div>
+          <a href="{{ url_for('scan_history') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+
+        {% if recent_analyses %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Patient &amp; Scan</th>
+                  <th>Prediction</th>
+                  <th>Probability</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Report</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in recent_analyses %}
+                  {% set p_val = (a.malignancy_probability * 100) | round(1) %}
+                  <tr>
+                    <td>
+                      <div class="cell-truncate" style="font-weight:700;color:var(--text-primary);">
+                        {{ a.patient.full_name if a.patient else 'Patient' }}
+                      </div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">{{ a.analysis_uid }}</div>
+                    </td>
+                    <td>
+                      {% if a.predicted_class == 'MALIGNANT' %}
+                        <span class="chip chip-malignant">Malignant</span>
+                      {% else %}
+                        <span class="chip chip-benign">Benign</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="mini-prob-cell">
+                        <span>{{ p_val }}%</span>
+                        <span class="mini-prob-track">
+                          <span class="mini-prob-fill" style="width:{{ p_val }}%;background:{{ 'var(--malignant)' if a.predicted_class == 'MALIGNANT' else 'var(--teal)' }};"></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      {% if a.analysis_status == 'confirmed' %}
+                        <span class="chip chip-teal">Saved</span>
+                      {% else %}
+                        <span class="chip chip-warn">Pending</span>
+                      {% endif %}
+                    </td>
+                    <td style="text-align:right;">
+                      <a href="{{ url_for('view_result', analysis_uid=a.analysis_uid) }}" class="btn btn-outline btn-sm">Open</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <p>No mammogram inspections completed yet.</p>
+            <a href="{{ url_for('analyze') }}" class="btn btn-teal btn-sm" style="margin-top:10px;">Inspect Mammogram</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Recent Patient Registrations</div>
+            <div class="card-sub">Latest consented patient profiles</div>
+          </div>
+          <a href="{{ url_for('patients_dashboard') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+
+        {% if recent_patients %}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Age</th>
+                  <th>Registered</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in recent_patients %}
+                  <tr>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="avatar-badge" style="width:32px;height:32px;font-size:11.5px;border-radius:8px;">
+                          {{ p.full_name[:2] | upper }}
+                        </div>
+                        <div>
+                          <div class="cell-truncate" style="font-weight:700;color:var(--text-primary);">
+                            <a href="{{ url_for('patient_detail', patient_uid=p.patient_uid) }}">{{ p.full_name }}</a>
+                          </div>
+                          <div style="font-size:11.5px;color:var(--text-muted);">{{ p.patient_uid }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ p.age }} yrs</td>
+                    <td style="font-size:12.5px;color:var(--text-muted);">{{ p.created_at.strftime('%d %b %Y') }}</td>
+                    <td style="text-align:right;">
+                      <a href="{{ url_for('analyze', patient_uid=p.patient_uid) }}" class="btn btn-outline btn-sm">Inspect</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <p>No patients registered yet.</p>
+            <a href="{{ url_for('register_patient') }}" class="btn btn-primary btn-sm" style="margin-top:10px;">Register First Patient</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

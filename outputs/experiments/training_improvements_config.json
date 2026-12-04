@@ -1,0 +1,35 @@
+{
+    "exp1_class_weighted_bce": {
+        "loss_type": "weighted_bce",
+        "sampler": "standard_shuffle",
+        "batch_size": 32,
+        "max_epochs": 5,
+        "samples_per_epoch": 2175,
+        "backbone_lr": 0.0001,
+        "head_lr": 0.001,
+        "weight_decay": 0.05,
+        "use_affine": false
+    },
+    "exp2_focal_loss": {
+        "loss_type": "focal",
+        "sampler": "weighted",
+        "batch_size": 32,
+        "max_epochs": 5,
+        "samples_per_epoch": 480,
+        "backbone_lr": 0.0001,
+        "head_lr": 0.001,
+        "weight_decay": 0.05,
+        "use_affine": false
+    },
+    "exp3_optimized_convnext": {
+        "loss_type": "bce",
+        "sampler": "weighted",
+        "batch_size": 32,
+        "max_epochs": 7,
+        "samples_per_epoch": 480,
+        "backbone_lr": 0.00015,
+        "head_lr": 0.002,
+        "weight_decay": 0.01,
+        "use_affine": true
+    }
+}

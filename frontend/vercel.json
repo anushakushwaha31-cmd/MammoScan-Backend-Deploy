@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/upload", "destination": "/analyze.html" },
+    { "source": "/patients/:patient_uid", "destination": "/patient-detail.html" },
+    { "source": "/results/:analysis_uid", "destination": "/result.html" },
+    { "source": "/reset-password/:token", "destination": "/reset-password.html" }
+  ]
+}

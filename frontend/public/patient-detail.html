@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Record — MammoScan AI</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("mammoscan_theme") || "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="patient-detail">
+
+<nav class="navbar" id="app-navbar" aria-label="Primary navigation"></nav>
+
+<main class="page">
+  <div class="container" id="flash-container"></div>
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Dashboard</a>
+      <span>/</span>
+      <a href="patients.html">Patient Records</a>
+      <span>/</span>
+      <span id="bc-patient-uid">Patient</span>
+    </nav>
+
+    <div id="detail-alert"></div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="avatar-badge" id="pt-initials" style="width:56px;height:56px;font-size:20px;">PT</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 class="page-title" id="pt-full-name" style="font-size:24px;">Loading...</h1>
+              <span class="chip chip-teal">Consent Verified</span>
+            </div>
+            <div id="pt-meta-line" style="font-size:13px;color:var(--text-muted);margin-top:4px;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a id="pt-inspect-top" href="analyze.html" class="btn btn-primary">+ Inspect New Scan</a>
+          <button type="button" id="delete-patient-btn" class="btn btn-danger-outline">Delete Record</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:20px;align-items:stretch;">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Demographics &amp; Contact</div><div class="card-sub">Patient identity and clinic reference metadata</div></div>
+        </div>
+        <div class="kv-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+          <div><div class="kv-item-label">Patient UID</div><div class="kv-item-value" id="kv-uid">—</div></div>
+          <div><div class="kv-item-label">Age</div><div class="kv-item-value" id="kv-age">—</div></div>
+          <div><div class="kv-item-label">Phone</div><div class="kv-item-value" id="kv-phone">—</div></div>
+          <div><div class="kv-item-label">Email</div><div class="kv-item-value" id="kv-email">—</div></div>
+          <div><div class="kv-item-label">Hospital MRN</div><div class="kv-item-value" id="kv-mrn">—</div></div>
+          <div><div class="kv-item-label">Clinic</div><div class="kv-item-value" id="kv-clinic">—</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Clinical Context &amp; History</div><div class="card-sub">Prior imaging history and presenting clinical notes</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div class="kv-item-label">Prior Breast History</div>
+            <div id="kv-history" style="font-size:13.5px;color:var(--text-primary);line-height:1.55;margin-top:4px;white-space:pre-line;"></div>
+          </div>
+          <div style="padding-top:12px;border-top:1px solid var(--border);">
+            <div class="kv-item-label">Clinical &amp; Referral Notes</div>
+            <div id="kv-notes" style="font-size:13.5px;color:var(--text-primary);line-height:1.55;margin-top:4px;white-space:pre-line;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Mammogram Inspection History</div>
+          <div class="card-sub" id="history-subtitle">All AI evaluations linked to this patient</div>
+        </div>
+        <a id="pt-inspect-history" href="analyze.html" class="btn btn-teal btn-sm">+ Inspect Another Scan</a>
+      </div>
+      <div id="patient-analyses-wrap"><div class="empty-state"><p>Loading scan history...</p></div></div>
+    </div>
+  </div>
+</main>
+
+<div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="modal-card">
+    <h2 id="delete-modal-title" style="font-size:18px;font-weight:800;color:var(--text-primary);margin-bottom:8px;">Delete Patient Record?</h2>
+    <p id="delete-modal-desc" style="font-size:13.5px;color:var(--text-muted);line-height:1.6;margin-bottom:20px;"></p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button type="button" id="cancel-delete-btn" class="btn btn-outline">Cancel</button>
+      <button type="button" id="confirm-delete-patient-btn" class="btn btn-danger">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+<footer id="app-footer"></footer>
+
+<script src="config.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/api-client.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% set is_upload_page = (page_mode == 'upload') %}
+{% block title %}{{ 'Upload Mammogram Scan' if is_upload_page else 'Inspect Mammogram Scan' }} — MammoScan AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Dashboard</a>
+    <span>/</span>
+    <span>{{ 'Upload Scan' if is_upload_page else 'Inspect Mammogram' }}</span>
+  </nav>
+
+  <div class="page-head">
+    <div>
+      <div class="section-label">Mammography Intake &amp; Evaluation</div>
+      <h1 class="page-title">{{ 'Upload Mammogram Scan' if is_upload_page else 'Inspect Mammogram Scan' }}</h1>
+      <p class="page-desc">
+        {{ 'Select a registered patient, frame the mammogram input, and upload a scan for AI evaluation.'
+           if is_upload_page
+           else 'Review patient context, select appropriate image framing, and run AI malignancy risk inspection.' }}
+      </p>
+    </div>
+    <a href="{{ url_for('register_patient') }}" class="btn btn-outline">+ Register New Patient</a>
+  </div>
+
+  {# ── Visual Inspection Progress Bar ── #}
+  <div class="stepper" aria-label="Inspection stages">
+    <div class="step-item {{ 'done' if patient else 'active' }}">
+      <span class="step-num">1</span>
+      <span>Select Consented Patient</span>
+    </div>
+    <span class="step-sep" aria-hidden="true">→</span>
+    <div class="step-item active">
+      <span class="step-num">2</span>
+      <span>Frame &amp; Upload Mammogram</span>
+    </div>
+    <span class="step-sep" aria-hidden="true">→</span>
+    <div class="step-item">
+      <span class="step-num">3</span>
+      <span>AI Risk &amp; Attention Report</span>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <div>
+      {# ── Card 1: Patient Context / Selector ── #}
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">1. Patient Selection</div>
+            <div class="card-sub">Link this mammogram inspection to a consented patient record</div>
+          </div>
+          {% if patient %}
+            <span class="chip chip-teal">Consent Verified</span>
+          {% endif %}
+        </div>
+
+        {% if patient %}
+          <input type="hidden" id="patient-uid-input" value="{{ patient.patient_uid }}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;background:var(--bg-surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="avatar-badge" style="width:42px;height:42px;font-size:15px;">
+                {{ patient.full_name[:2] | upper }}
+              </div>
+              <div>
+                <div style="font-size:15px;font-weight:700;color:var(--text-primary);">{{ patient.full_name }}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">
+                  {{ patient.patient_uid }} · {{ patient.age }} yrs
+                  {% if patient.hospital_patient_id %} · MRN: {{ patient.hospital_patient_id }}{% endif %}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="{{ url_for('patient_detail', patient_uid=patient.patient_uid) }}" class="btn btn-outline btn-sm">Patient Profile</a>
+              <a href="{{ url_for('upload_scan' if is_upload_page else 'analyze') }}" class="btn btn-outline btn-sm">Switch Patient</a>
+            </div>
+          </div>
+        {% elif patients_list %}
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="patient-uid-input">Select Registered Patient <span class="req">*</span></label>
+            <select id="patient-uid-input" name="patient_uid" required>
+              <option value="">— Choose a registered patient —</option>
+              {% for p in patients_list %}
+                <option value="{{ p.patient_uid }}">
+                  {{ p.full_name }} ({{ p.patient_uid }} · Age {{ p.age }}{% if p.hospital_patient_id %} · MRN {{ p.hospital_patient_id }}{% endif %})
+                </option>
+              {% endfor %}
+            </select>
+            <span class="field-hint">Only patients with recorded consent appear in this list.</span>
+          </div>
+        {% else %}
+          <input type="hidden" id="patient-uid-input" value="">
+          <div class="empty-state" style="padding:22px 16px;">
+            <p style="margin-bottom:12px;">No registered patients are available yet. Register a patient before inspecting a mammogram.</p>
+            <a href="{{ url_for('register_patient') }}" class="btn btn-primary btn-sm">+ Register First Patient</a>
+          </div>
+        {% endif %}
+      </div>
+
+      {# ── Card 2: Scan Framing & Image Upload ── #}
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">2. Mammogram Image &amp; Framing</div>
+            <div class="card-sub">Specify whether the image is a focused lesion crop or full mammogram</div>
+          </div>
+        </div>
+
+        <input type="hidden" id="csrf-token-input" value="{{ csrf_token() }}">
+
+        <div class="form-group" style="margin-bottom:20px;">
+          <label for="image-mode-select">Scan Framing Mode</label>
+          <select id="image-mode-select" name="image_mode">
+            <option value="auto" selected>Automatic Detection (Recommended)</option>
+          </select>
+          <div class="mode-hint-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span data-mode-hint>Automatic Detection (Recommended): automatically distinguishes focused lesion crops from full-field mammograms.</span>
+          </div>
+        </div>
+
+        <div id="dropzone" class="upload-zone" tabindex="0" role="button" aria-label="Upload mammogram image">
+          <input type="file" id="file-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+          <div class="upload-icon-circle">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div style="font-size:15.5px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">
+            Drop mammogram image here, or click to browse
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);">
+            Supports PNG, JPG, JPEG · Maximum file size 25 MB
+          </div>
+        </div>
+
+        <div id="preview-strip" class="preview-strip" style="display:none;">
+          <img id="preview-thumb" class="preview-thumb" src="" alt="Selected mammogram preview">
+          <div class="preview-info">
+            <div id="preview-name" class="preview-name">scan.png</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <span id="preview-size" class="preview-size">0 KB</span>
+              <span id="preview-dims" class="chip chip-teal"></span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="replace-btn" class="btn btn-outline btn-sm">Replace</button>
+            <button type="button" id="remove-btn" class="btn btn-danger-outline btn-sm">Remove</button>
+          </div>
+        </div>
+
+        <div id="file-error" class="alert alert-error" style="display:none;margin-top:14px;"></div>
+
+        <div id="loader" class="loader-wrap" style="margin-top:16px;">
+          <div class="spinner" aria-hidden="true"></div>
+          <div style="font-size:13.5px;font-weight:600;color:var(--text-primary);">
+            Running clinical image standardization and AI risk evaluation...
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+            Preparing visual attention data when indicated. Please wait.
+          </div>
+        </div>
+
+        <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Dashboard</a>
+          <button type="button" id="analyze-btn" class="btn btn-teal btn-lg" disabled>
+            Inspect Mammogram →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {# ── Sticky Upload & Framing Guidelines ── #}
+    <aside class="sticky-aside">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Upload &amp; Framing Guidelines</div>
+            <div class="card-sub">Best practices for reliable AI inspection</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:13px;color:var(--text-sec);">
+          <div>
+            <strong style="color:var(--text-primary);display:block;margin-bottom:2px;">Focused Lesion Crop (ROI)</strong>
+            Best when a suspicious region or finding patch has been isolated prior to upload.
+          </div>
+          <div>
+            <strong style="color:var(--text-primary);display:block;margin-bottom:2px;">Full Mammogram Image</strong>
+            Supported for whole-breast views; full views display an automatic framing notice on the final report.
+          </div>
+          <div>
+            <strong style="color:var(--text-primary);display:block;margin-bottom:2px;">Image Quality Requirements</strong>
+            Use clear, high-contrast PNG or JPEG exports without text overlays or annotations.
+          </div>
+          <div>
+            <strong style="color:var(--text-primary);display:block;margin-bottom:2px;">After Inspection</strong>
+            You will receive the AI-Estimated Malignancy Probability, score category, and AI attention visualization (for malignant predictions) ready for clinician sign-off.
+          </div>
+        </div>
+
+        <div class="disclaimer-box" style="margin-top:18px;font-size:12px;">
+          <strong>Clinical Decision Support:</strong> AI predictions are intended solely to assist qualified radiologists and never replace diagnostic judgment.
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

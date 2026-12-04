@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Internal Quality Monitoring — MammoScan AI{% endblock %}
+
+{% block content %}
+<div class="container-sm">
+  <div class="breadcrumbs">
+    <a href="{{ url_for('index') }}">Dashboard</a> <span>/</span>
+    <span>Quality Standards</span>
+  </div>
+
+  <div class="section-label pink">Internal Quality Monitoring</div>
+  <h1 class="page-title">Breast Imaging Care Standards</h1>
+  <p class="page-desc">
+    MammoScan AI prioritizes patient safety, private scan handling, and transparent AI-assisted decision support.
+  </p>
+
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-title">Quality &amp; Safety Principles</div>
+    <ul style="padding-left:1.25rem;color:var(--text-sec);font-size:.92rem;margin-top:.6rem;display:grid;gap:.45rem;">
+      <li>Every uploaded mammogram is linked to a consented patient record with a unique Scan ID.</li>
+      <li>Scans are stored in access-protected private storage and cannot be opened without clinician sign-in.</li>
+      <li>Inspection reports present AI-estimated malignancy probabilities alongside visual scan explanations to support human review.</li>
+      <li>Detailed internal quality monitoring reports are maintained separately for authorized system maintainers.</li>
+    </ul>
+  </div>
+
+  <div class="disclaimer-box" style="margin-bottom:1.25rem;">
+    <strong>Medical Disclaimer:</strong>
+    <span>
+      This AI system is an experimental AI-assisted research tool and is not a medical diagnosis.
+      Results must be reviewed by a qualified healthcare professional. Do not use this result alone to make medical decisions.
+    </span>
+  </div>
+
+  <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Dashboard</a>
+</div>
+{% endblock %}

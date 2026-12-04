@@ -1,0 +1,86 @@
+=====================================================================================
+                         MAMMOSCAN AI - COMPLETE DATASET AUDIT REPORT
+                              Senior Medical Imaging ML Engineer
+=====================================================================================
+
+1. DATASET IDENTITY AND PROVENANCE
+-------------------------------------------------------------------------------------
+Dataset Name:       CBIS-DDSM (Curated Breast Imaging Subset of Digital Database for
+                    Screening Mammography) - Kaggle Distribution
+Verified Identity:  Confirmed CBIS-DDSM. The repository contains reconstructed DICOM
+                    metadata in CSV format and corresponding high-resolution JPEG
+                    mammograms, segmented ROI masks, and cropped lesion patches.
+Total Files on Disk: 10,244 files
+Total Image Files:   10,237 JPEG images (100% accounted for in dicom_info.csv)
+File Formats Found:  .jpg (10,237), .csv (6). No raw .dcm or .png files on disk.
+
+2. IMAGE CLASSIFICATION & SERIES COMPOSITION
+-------------------------------------------------------------------------------------
+Full Mammograms:     3,103 images (Primary input for model training)
+ROI Masks:           3,567 images (Ground truth lesion segmentations)
+Cropped Lesions:     3,567 images (Local bounding crops around abnormalities)
+Note: ROI masks and cropped images are NOT independent mammograms and must not be
+treated as standalone patient screening examinations.
+
+3. COHORT COUNTS & PATIENT IDENTIFIERS
+-------------------------------------------------------------------------------------
+Unique Full Mammograms: 3,103
+Unique Patients:        1,566
+Unique Studies:         6,774
+Total Lesion Records:   3,568 abnormalities across 4 case manifests
+Patient ID Format:      'P_XXXXX' (e.g., P_00001 to P_02498)
+Image-Level Identifier: SeriesInstanceUID / <patient_id>_<laterality>_<view>
+Study Identifier:       StudyInstanceUID
+
+4. IMAGE CHARACTERISTICS & QUALITY ASSURANCE
+-------------------------------------------------------------------------------------
+Width Range:            1531 to 5431 px (Mean: 3106.9 px)
+Height Range:           3256 to 7111 px (Mean: 5247.0 px)
+On-Disk Storage Format: 8-bit Grayscale JPEG (uint8, values 0-255)
+Original DICOM Depth:   16-bit allocated, 8-16 bit stored (preserved in dicom_info.csv)
+Corrupted / Unreadable: 0 files (All 3,103 full mammograms readable)
+Missing Referenced:     0 files (All 3,568 manifest paths resolved)
+
+5. PATHOLOGY LABELS, CLASS DISTRIBUTIONS & IMBALANCE
+-------------------------------------------------------------------------------------
+Level 1: Lesion-Level Pathology (3,568 annotations):
+  - MALIGNANT                  1457 (40.84%)
+  - BENIGN                     1429 (40.05%)
+  - BENIGN_WITHOUT_CALLBACK     682 (19.11%)
+  Binary: BENIGN: 2,111 | MALIGNANT: 1,457
+
+Level 2: Full Mammogram Image-Level Distribution (3,103 images):
+  - BENIGN:              1728 (55.69%)
+  - MALIGNANT:           1375 (44.31%)
+  - NORMAL:                 0 (CBIS-DDSM curates only biopsied abnormalities; no screening normals)
+  - Imbalance Ratio:    1.26:1 (Benign to Malignant)
+
+Level 3: Patient-Level Diagnostic Distribution (1,566 patients):
+  - BENIGN:               814 (51.98%)
+  - MALIGNANT:            752 (48.02%)
+  - Imbalance Ratio:    1.08:1 (Benign to Malignant)
+
+6. CRITICAL DATASET AMBIGUITIES & DISCOVERY FINDINGS
+-------------------------------------------------------------------------------------
+A. Multi-Abnormality / Conflicting Labels per Image:
+   Found 17 images with both BENIGN and MALIGNANT lesion annotations.
+   Resolution: Clinical oncological protocol dictates that if ANY lesion in a breast
+   is malignant, the examination is positive for malignancy (MALIGNANT). Images with only
+   benign lesions (including benign without callback) are assigned BENIGN.
+
+B. Official Split Patient Leakage Flaw:
+   The official CBIS-DDSM partition split calcification and mass sets independently.
+   Consequently, 31 patients leak across the official train and test sets!
+   Resolution: We MUST enforce unified patient-level stratified splitting (70/15/15)
+   in Step 1/2, grouping all views and modalities of each patient strictly into one split.
+
+C. Absence of Normal Screening Cases:
+   The dataset contains 0 normal mammograms. Only benign and malignant biopsy cases exist.
+   No artificial normal cases will be fabricated.
+
+7. SELF-SUPERVISED LEARNING (SSL) FEASIBILITY & TRAINING STRATEGY
+-------------------------------------------------------------------------------------
+Usable Unlabeled Mammograms: 0 (Requirement: >= 50,000)
+Decision:                    SKIP_SSL
+Recommended Strategy:        Transfer learning with ImageNet-pretrained weights (supervised fine-tuning). CBIS-DDSM contains exactly 3,103 full mammograms with biopsy-proven pathology annotations and zero unlabeled mammograms (<50,000 required threshold). Self-supervised pretraining (e.g. SimCLR/MAE) is skipped. We recommend multi-channel domain adaptation (normalized, CLAHE, high-pass edge channel), cosine annealing with warmup, AdamW optimizer with backbone-head differential learning rates (1e-4 vs 1e-3), and WeightedRandomSampler to address class imbalance.
+=====================================================================================

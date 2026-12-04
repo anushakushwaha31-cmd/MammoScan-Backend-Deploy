@@ -1,0 +1,43 @@
+=====================================================================================
+                     MAMMOSCAN AI - PREPROCESSING & SPLITTING REPORT
+                          Medical Imaging Preprocessing Engineer
+=====================================================================================
+
+1. IMAGE PREPROCESSING SPECIFICATION
+-------------------------------------------------------------------------------------
+Input Image Type:       High-Resolution Mammograms (8-bit grayscale converted from DICOM)
+Target Resolution:      224 x 224 pixels (optimally tailored for Swin, ConvNeXt, EfficientNet,
+                        ResNet backbones on CPU / limited VRAM environments)
+Channel 1:              Normalized Mammogram (1st-99th percentile windowing + Otsu ROI crop)
+Channel 2:              CLAHE Enhanced (clipLimit=2.0, tileGridSize=(8, 8))
+Channel 3:              High-Pass Filtered (Gaussian subtraction, edge & microcalcification)
+Breast ROI Detection:   Otsu thresholding + largest connected component + morphological closing
+Laterality Standard:    Normalized so chest wall is on left and breast profiles point right
+Pectoral Muscle Policy: Preserved without aggressive clipping to avoid truncating upper-outer lesions
+Cache Location:         outputs/preprocessed/ (3,103 cached PNG images)
+Integrity Result:       100% readable, zero blank/corrupted images produced
+
+2. PATIENT-LEVEL STRATIFIED SPLITS (70 / 15 / 15)
+-------------------------------------------------------------------------------------
+Grouping Identifier:    patient_id (Strict grouping preventing any inter-split leakage)
+Random Seed:            42
+Total Unique Patients:  1,566
+Total Images in Splits: 3,103
+
+Cohort Split Statistics Table:
+Split      | Patients   | Images     | Benign     | Malignant  | Imbalance Ratio
+---------------------------------------------------------------------------
+Train      | 1096       | 2175       | 1217       | 958        | 1.27:1 (56.0% B)
+Val        | 235        | 464        | 254        | 210        | 1.21:1 (54.7% B)
+Test       | 235        | 464        | 257        | 207        | 1.24:1 (55.4% B)
+Total      | 1566       | 3103       | 1728       | 1375       | 1.26:1
+
+3. PART C RIGOROUS VALIDATION VERIFICATION
+-------------------------------------------------------------------------------------
+[PASS] Patient Leakage: Zero patients shared across Train, Validation, or Test splits.
+[PASS] Duplicate Check: Zero duplicate images across splits.
+[PASS] Readability:     All 3,103 cached 3-channel PNGs verified readable.
+[PASS] Labels:          All labels validated against clinical binary taxonomy.
+[PASS] Normalization:   Zero information leakage from Val/Test sets to Training pipeline.
+[PASS] Quality:         Zero empty, blank, or corrupted images generated.
+=====================================================================================

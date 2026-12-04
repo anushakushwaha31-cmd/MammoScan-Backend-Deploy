@@ -1,0 +1,36 @@
+=====================================================================================
+                MAMMOSCAN AI - BREAST DENSITY CLASSIFICATION REPORT
+                     Independent BI-RADS Category Predictor
+=====================================================================================
+
+1. DATASET LABEL DISCOVERY & INTEGRITY
+-------------------------------------------------------------------------------------
+Label Availability:      3,101 / 3,103 full mammograms (99.94%) have valid BI-RADS density tags.
+Categories (BI-RADS):    1: Almost Entirely Fatty, 2: Scattered Fibroglandular,
+                         3: Heterogeneously Dense, 4: Extremely Dense
+Missing Policy:          Exactly 2 records with category '0' (unrecorded) were omitted.
+Partition Integrity:    Trained and evaluated on identical patient-level split manifests.
+
+2. MODEL SPECIFICATION
+-------------------------------------------------------------------------------------
+Architecture:            ResNet-50 (4-Class Classification Head)
+Checkpoint:              outputs/checkpoints/density_model_best.pt
+Objective Function:      Class-Weighted Cross-Entropy Loss
+
+3. VALIDATION PERFORMANCE
+-------------------------------------------------------------------------------------
+Top-1 Accuracy:          62.07%
+Balanced Accuracy:       65.53%
+Macro F1-Score:          0.6269
+
+Per-Class Metrics:
+  Density 1    | Precision: 0.5810 | Recall: 0.8026 | F1: 0.6740 | Support: 76.0
+  Density 2    | Precision: 0.6644 | Recall: 0.5893 | F1: 0.6246 | Support: 168.0
+  Density 3    | Precision: 0.6281 | Recall: 0.5170 | F1: 0.5672 | Support: 147.0
+  Density 4    | Precision: 0.5843 | Recall: 0.7123 | F1: 0.6420 | Support: 73.0
+
+CLINICAL SUMMARY:
+Breast density represents an independent radiological feature critical for assessing mammographic
+masking risk. The dedicated density model successfully captures glandular density distribution
+independently of lesion malignancy classification.
+=====================================================================================

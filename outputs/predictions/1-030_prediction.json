@@ -1,0 +1,11 @@
+{
+    "input_image": "C:\\Users\\anush\\OneDrive\\Desktop\\mammoscan\\CBIS-DDSM-KAGGLE\\jpeg\\1.3.6.1.4.1.9590.100.1.2.100764250811134786606184452222065316702\\1-030.jpg",
+    "model_architecture": "ConvNeXt-Tiny (convnext_tiny)",
+    "checkpoint": "outputs/checkpoints/mammoscan_selected_best.pt",
+    "predicted_class": "BENIGN",
+    "raw_malignancy_probability": 0.2593,
+    "calibrated_malignancy_probability": 0.3096,
+    "operating_threshold": 0.381,
+    "calibration_temperature": 1.3092,
+    "disclaimer": "RESEARCH PROTOTYPE DISCLAIMER: MammoScan AI is an investigative machine learning research prototype. It is NOT an FDA-cleared, CE-marked medical device or clinical diagnostic tool. Predicted malignancy probabilities reflect experimental feature correlations on CBIS-DDSM and must NOT be used for direct clinical management, biopsy deferral, or diagnosis. Always consult a licensed radiologist or oncologist."
+}

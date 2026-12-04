@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: mammoscan-backend
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 180
+    healthCheckPath: /health
+    envVars:
+      - key: RENDER
+        value: "true"
+      - key: MAMMOSCAN_SECRET_KEY
+        generateValue: true
+      - key: MAMMOSCAN_DATABASE_URL
+        sync: false
+      - key: MAMMOSCAN_CORS_ORIGINS
+        sync: false
+      - key: MAMMOSCAN_STORE_MEDIA_IN_DB
+        value: "1"
+      - key: MAMMOSCAN_HTTPS
+        value: "1"
+      - key: MAMMOSCAN_TORCH_THREADS
+        value: "2"
+      - key: MAMMOSCAN_MAX_MB
+        value: "25"
